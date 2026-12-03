@@ -1,0 +1,5 @@
+{
+  "name": "WeatherScope 24 AI CEO",
+  "description": "Autonomous Global Weather Newsroom, Professional Video Editor, Voice Studio & YouTube Growth Intelligence for WeatherScope 24.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

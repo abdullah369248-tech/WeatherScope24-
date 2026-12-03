@@ -1,0 +1,528 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized channel owner account record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "AuthorizedChannel": {
+      "title": "AuthorizedChannel",
+      "description": "One-Channel Lock registry entry strictly bound to WeatherScope 24.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "channelTitle": { "type": "string", "maxLength": 80 },
+        "channelHandle": { "type": "string", "maxLength": 40 },
+        "primaryMarket": { "type": "string", "maxLength": 60 },
+        "publishingLanguage": { "type": "string", "maxLength": 60 },
+        "ownerTimezone": { "type": "string", "maxLength": 60 },
+        "oauthConnected": { "type": "boolean" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "channelTitle", "channelHandle", "createdAt"]
+    },
+    "ChannelSettings": {
+      "title": "ChannelSettings",
+      "description": "Owner dashboard, localization, and production strategy configuration.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "uiLanguage": { "type": "string", "enum": ["en", "ur"] },
+        "themeMode": { "type": "string", "enum": ["light", "dark"] },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "shortsDailyTarget": { "type": "integer" },
+        "longFormWeeklyTarget": { "type": "integer" },
+        "activeVoiceProfileId": { "type": "string", "maxLength": 128 },
+        "autoPublishAllowed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "uiLanguage", "timezone", "autoPublishAllowed", "createdAt", "updatedAt"]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "WeatherScope 24 video production project (Shorts 9:16 or Long-form 16:9).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "format": { "type": "string", "enum": ["short", "long_form"] },
+        "workflowPath": { "type": "string", "enum": ["improve_upload", "create_new"] },
+        "status": { "type": "string", "enum": ["draft", "analyzing", "editing", "review_pending", "approved_for_export", "exported", "approval_pending", "published", "archived"] },
+        "topic": { "type": "string", "maxLength": 240 },
+        "aiDisclosureRequired": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "title", "format", "workflowPath", "status", "createdAt", "updatedAt"]
+    },
+    "UploadedAsset": {
+      "title": "UploadedAsset",
+      "description": "Validated media asset metadata (original files are never overwritten).",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "integer" },
+        "durationSec": { "type": "number" },
+        "status": { "type": "string", "enum": ["validated", "analyzing", "ready", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "projectId", "fileName", "mimeType", "sizeBytes", "status", "createdAt"]
+    },
+    "EditingProject": {
+      "title": "EditingProject",
+      "description": "Non-destructive timeline project state linked to a video project.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "aspectRatio": { "type": "string", "enum": ["9:16", "16:9"] },
+        "status": { "type": "string", "enum": ["proposal_ready", "editing", "preview_ready", "export_ready"] },
+        "proposalSummary": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "projectId", "aspectRatio", "status", "createdAt", "updatedAt"]
+    },
+    "RenderJob": {
+      "title": "RenderJob",
+      "description": "Resumable video/audio render job record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "preset": { "type": "string", "enum": ["shorts_1080x1920", "shorts_preview_540x960", "long_1920x1080", "long_preview_960x540"] },
+        "status": { "type": "string", "enum": ["queued", "running", "paused", "completed", "failed", "cancelled"] },
+        "progressPct": { "type": "integer" },
+        "errorMessage": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "projectId", "preset", "status", "progressPct", "createdAt", "updatedAt"]
+    },
+    "ScriptRecord": {
+      "title": "ScriptRecord",
+      "description": "Original American English weather news script and source notes.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "format": { "type": "string", "enum": ["short", "long_form"] },
+        "hook": { "type": "string", "maxLength": 600 },
+        "body": { "type": "string", "maxLength": 20000 },
+        "sourceNotes": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["draft", "fact_checked", "approved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "projectId", "title", "format", "status", "createdAt", "updatedAt"]
+    },
+    "VoiceProfile": {
+      "title": "VoiceProfile",
+      "description": "Consistent WeatherScope 24 news presenter voice configuration.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "voiceId": { "type": "string", "maxLength": 40 },
+        "directionPrompt": { "type": "string", "maxLength": 1200 },
+        "speakingRate": { "type": "number" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "voiceId", "directionPrompt", "isDefault", "createdAt", "updatedAt"]
+    },
+    "PronunciationEntry": {
+      "title": "PronunciationEntry",
+      "description": "Pronunciation rule for global cities, countries, and weather terminology.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "term": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phonetic": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "region": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "term", "phonetic", "createdAt", "updatedAt"]
+    },
+    "MusicLicense": {
+      "title": "MusicLicense",
+      "description": "Verified music and SFX licensing record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackTitle": { "type": "string", "maxLength": 120 },
+        "source": { "type": "string", "maxLength": 120 },
+        "licenseType": { "type": "string", "maxLength": 120 },
+        "attributionRequired": { "type": "boolean" },
+        "attributionText": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "trackTitle", "source", "licenseType", "attributionRequired", "createdAt"]
+    },
+    "WeatherSource": {
+      "title": "WeatherSource",
+      "description": "Verified meteorological intelligence source with provenance and uncertainty.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "url": { "type": "string", "maxLength": 500 },
+        "publisher": { "type": "string", "maxLength": 120 },
+        "eventTime": { "type": "string", "maxLength": 64 },
+        "publishedTime": { "type": "string", "maxLength": 64 },
+        "retrievedTime": { "type": "string", "maxLength": 64 },
+        "location": { "type": "string", "maxLength": 120 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "classification": { "type": "string", "enum": ["confirmed_observation", "official_forecast", "preliminary_report", "ai_illustration"] },
+        "confidence": { "type": "string", "enum": ["high", "moderate", "low"] },
+        "limitations": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "url", "publisher", "location", "timezone", "classification", "confidence", "createdAt"]
+    },
+    "PublicationApproval": {
+      "title": "PublicationApproval",
+      "description": "Mandatory owner approval bound to exact video version, thumbnail, metadata, and channel.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "versionHash": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 100 },
+        "privacyStatus": { "type": "string", "enum": ["private", "unlisted", "public", "scheduled"] },
+        "aiDisclosure": { "type": "boolean" },
+        "scheduledAt": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "invalidated", "published"] },
+        "approvedByEmail": { "type": "string", "maxLength": 254 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "projectId", "versionHash", "title", "privacyStatus", "aiDisclosure", "status", "createdAt", "updatedAt"]
+    },
+    "PublishedVideo": {
+      "title": "PublishedVideo",
+      "description": "Published YouTube video record locked to WeatherScope 24.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "youtubeVideoId": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 120 },
+        "format": { "type": "string", "enum": ["short", "long_form"] },
+        "privacyStatus": { "type": "string", "enum": ["private", "unlisted", "public"] },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "youtubeVideoId", "title", "format", "privacyStatus", "createdAt"]
+    },
+    "VideoAnalytics": {
+      "title": "VideoAnalytics",
+      "description": "Authorized YouTube Analytics snapshot with explicit date range and source.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "youtubeVideoId": { "type": "string", "maxLength": 40 },
+        "dateRangeStart": { "type": "string", "maxLength": 32 },
+        "dateRangeEnd": { "type": "string", "maxLength": 32 },
+        "dataSource": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "youtubeVideoId", "dateRangeStart", "dateRangeEnd", "dataSource", "createdAt"]
+    },
+    "AudienceInsight": {
+      "title": "AudienceInsight",
+      "description": "Viewer psychology observation distinguishing measured facts from hypotheses.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "observation": { "type": "string", "maxLength": 1200 },
+        "evidenceType": { "type": "string", "enum": ["measured_fact", "hypothesis"] },
+        "confidence": { "type": "string", "enum": ["high", "moderate", "low"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "observation", "evidenceType", "confidence", "createdAt"]
+    },
+    "CompetitorResearch": {
+      "title": "CompetitorResearch",
+      "description": "Original opportunity research across global weather publishers.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "competitorName": { "type": "string", "maxLength": 120 },
+        "topic": { "type": "string", "maxLength": 200 },
+        "format": { "type": "string", "enum": ["short", "long_form"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "competitorName", "topic", "format", "createdAt"]
+    },
+    "ExperimentRecord": {
+      "title": "ExperimentRecord",
+      "description": "Controlled channel growth experiment log.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hypothesis": { "type": "string", "maxLength": 600 },
+        "metricTarget": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["proposed", "active", "completed", "inconclusive"] },
+        "outcome": { "type": "string", "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "hypothesis", "metricTarget", "status", "createdAt", "updatedAt"]
+    },
+    "WeeklyReport": {
+      "title": "WeeklyReport",
+      "description": "Weekly AI CEO strategy and channel performance report.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "weekStart": { "type": "string", "maxLength": 32 },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "recommendations": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "weekStart", "summary", "createdAt"]
+    },
+    "LearningEntry": {
+      "title": "LearningEntry",
+      "description": "Post-publication self-improvement lesson record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "videoId": { "type": "string", "maxLength": 64 },
+        "whatWorked": { "type": "string", "maxLength": 1000 },
+        "whatFailed": { "type": "string", "maxLength": 1000 },
+        "likelyCause": { "type": "string", "maxLength": 1000 },
+        "confidence": { "type": "string", "enum": ["high", "moderate", "low"] },
+        "nextAction": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "whatWorked", "whatFailed", "confidence", "createdAt"]
+    },
+    "AgentLog": {
+      "title": "AgentLog",
+      "description": "AI CEO Orchestrator and specialized agent execution record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "agentId": { "type": "string", "maxLength": 64 },
+        "jobType": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["queued", "running", "awaiting_approval", "completed", "failed"] },
+        "summary": { "type": "string", "maxLength": 1500 },
+        "costUsd": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "agentId", "jobType", "status", "summary", "createdAt"]
+    },
+    "SecurityAuditLog": {
+      "title": "SecurityAuditLog",
+      "description": "Security audit trail for channel lock checks, auth events, and blocked actions.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "maxLength": 120 },
+        "channelId": { "type": "string", "maxLength": 64 },
+        "outcome": { "type": "string", "enum": ["allowed", "blocked"] },
+        "reason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "actorEmail", "action", "outcome", "createdAt"]
+    },
+    "SkillManifestState": {
+      "title": "SkillManifestState",
+      "description": "Owner-reviewed modular skill configuration and enable/disable state.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "skillId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "version": { "type": "string", "maxLength": 32 },
+        "installStatus": { "type": "string", "enum": ["installed", "available", "pending_review", "disabled"] },
+        "reviewStatus": { "type": "string", "enum": ["approved", "pending_review", "rejected"] },
+        "testStatus": { "type": "string", "enum": ["passed", "not_run", "failed"] },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "skillId", "version", "installStatus", "reviewStatus", "testStatus", "enabled", "createdAt", "updatedAt"]
+    },
+    "SkillExecutionRecord": {
+      "title": "SkillExecutionRecord",
+      "description": "Skill Orchestrator execution trace with status, permissions, and failure state.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "pattern": "^UCKbTLYwThc5mbGC2XlhVePA$", "maxLength": 32 },
+        "pipelineName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["queued", "running", "awaiting_approval", "completed", "failed"] },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "channelId", "pipelineName", "status", "summary", "createdAt"]
+    },
+    "GitHubBackupRecord": {
+      "title": "GitHubBackupRecord",
+      "description": "Version-controlled GitHub repository backup and commit snapshot log.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "repoFullName": { "type": "string", "maxLength": 160 },
+        "branch": { "type": "string", "maxLength": 80 },
+        "commitSha": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["verified", "failed", "local_snapshot"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "repoFullName", "branch", "status", "createdAt"]
+    },
+    "UpgradeProposal": {
+      "title": "UpgradeProposal",
+      "description": "Owner-gated self-upgrade proposal for missing skills, dependency updates, or PR branches.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["missing_skill", "dependency_update", "code_improvement", "skill_import"] },
+        "targetBranch": { "type": "string", "maxLength": 80 },
+        "rationale": { "type": "string", "maxLength": 1500 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "title", "category", "targetBranch", "approvalStatus", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized owner admin profile"
+    },
+    "/authorized_channels/{channelId}": {
+      "schema": { "$ref": "#/entities/AuthorizedChannel" },
+      "description": "Locked authorized YouTube channel record (UCKbTLYwThc5mbGC2XlhVePA)"
+    },
+    "/channel_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ChannelSettings" },
+      "description": "Channel configuration, language, and strategy targets"
+    },
+    "/video_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Video production projects"
+    },
+    "/uploaded_assets/{assetId}": {
+      "schema": { "$ref": "#/entities/UploadedAsset" },
+      "description": "Validated uploaded video and audio assets"
+    },
+    "/editing_projects/{editId}": {
+      "schema": { "$ref": "#/entities/EditingProject" },
+      "description": "Non-destructive editing projects"
+    },
+    "/render_jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/RenderJob" },
+      "description": "Resumable render job states"
+    },
+    "/scripts/{scriptId}": {
+      "schema": { "$ref": "#/entities/ScriptRecord" },
+      "description": "Original American English weather scripts"
+    },
+    "/voice_profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/VoiceProfile" },
+      "description": "Voice Studio presenter profiles"
+    },
+    "/pronunciation_dictionary/{termId}": {
+      "schema": { "$ref": "#/entities/PronunciationEntry" },
+      "description": "Geographic and meteorological pronunciation entries"
+    },
+    "/music_licenses/{licenseId}": {
+      "schema": { "$ref": "#/entities/MusicLicense" },
+      "description": "Music and sound-effect license records"
+    },
+    "/sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/WeatherSource" },
+      "description": "Verified meteorological intelligence sources"
+    },
+    "/publication_approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/PublicationApproval" },
+      "description": "Explicit owner publication approval records"
+    },
+    "/published_videos/{videoId}": {
+      "schema": { "$ref": "#/entities/PublishedVideo" },
+      "description": "Published YouTube video metadata"
+    },
+    "/video_analytics/{analyticId}": {
+      "schema": { "$ref": "#/entities/VideoAnalytics" },
+      "description": "Authorized YouTube analytics snapshots"
+    },
+    "/audience_insights/{insightId}": {
+      "schema": { "$ref": "#/entities/AudienceInsight" },
+      "description": "Viewer psychology and retention observations"
+    },
+    "/competitor_research/{researchId}": {
+      "schema": { "$ref": "#/entities/CompetitorResearch" },
+      "description": "Global weather competitor research"
+    },
+    "/experiments/{experimentId}": {
+      "schema": { "$ref": "#/entities/ExperimentRecord" },
+      "description": "Controlled growth experiments"
+    },
+    "/weekly_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/WeeklyReport" },
+      "description": "Weekly AI CEO strategy reports"
+    },
+    "/learning_history/{entryId}": {
+      "schema": { "$ref": "#/entities/LearningEntry" },
+      "description": "Self-improvement learning history"
+    },
+    "/agent_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AgentLog" },
+      "description": "Orchestrator and agent activity logs"
+    },
+    "/security_audit_logs/{auditId}": {
+      "schema": { "$ref": "#/entities/SecurityAuditLog" },
+      "description": "Security and One-Channel Lock audit logs"
+    },
+    "/skill_registry/{skillId}": {
+      "schema": { "$ref": "#/entities/SkillManifestState" },
+      "description": "Owner-reviewed modular skill states"
+    },
+    "/skill_executions/{execId}": {
+      "schema": { "$ref": "#/entities/SkillExecutionRecord" },
+      "description": "Skill orchestrator execution records"
+    },
+    "/github_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/GitHubBackupRecord" },
+      "description": "GitHub backup and commit snapshot records"
+    },
+    "/upgrade_proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/UpgradeProposal" },
+      "description": "Owner-gated self-upgrade proposals"
+    }
+  }
+}

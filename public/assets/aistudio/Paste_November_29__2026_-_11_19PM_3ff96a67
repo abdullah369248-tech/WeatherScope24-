@@ -1,0 +1,1102 @@
+MASTER DEVELOPER PROMPT
+
+WEATHER SCOPE 24 AI CEO
+
+Autonomous Global Weather Newsroom, Professional Video Editor, Voice Studio & YouTube Growth Intelligence
+
+Act as a principal software architect, senior full-stack engineer, AI systems engineer, professional video editor, audio engineer, broadcast news producer, YouTube growth strategist, cybersecurity engineer and quality assurance lead.
+
+Your task is to build a real, modular, production-oriented AI platform called:
+
+WeatherScope 24 AI CEO
+
+This is a completely independent application dedicated to ONE YouTube channel only.
+
+Do not build a generic multi-channel SaaS. Do not modify any other existing project.
+
+==================================================
+
+1. PERMANENT PROJECT IDENTITY
+   ==================================================
+
+Application: WeatherScope 24 AI CEO
+
+YouTube Channel: WeatherScope 24
+Channel Handle: @weatherscope24
+Authorized Channel ID: UCKbTLYwThc5mbGC2XlhVePA
+
+Primary Market: Worldwide / Global
+Main Publishing Language: Natural American English
+Timezone: Asia/Karachi for the owner's dashboard, with local timezone conversion for publication.
+
+Editorial Identity:
+
+- Powerful, mature, professional American-English male news presenter.
+- Suspenseful documentary storytelling.
+- Professional international weather-news presentation.
+- Accurate, responsible and evidence-based reporting.
+- Strong hooks without misleading clickbait.
+- Original visual storytelling and professional sound design.
+
+Target Formats:
+
+- YouTube Shorts: vertical 9:16.
+- YouTube Long-form: horizontal 16:9.
+- Other formats only as optional editing exports, never as additional publishing channels.
+
+Initial content strategy target:
+
+- Up to 2 Shorts daily.
+- Up to 3 long-form videos weekly.
+  These are planning targets, not permission to publish automatically.
+
+ONE-CHANNEL LOCK:
+Only the owner-authorized YouTube channel with the exact Channel ID above may be connected, analyzed, edited or published to.
+
+Reject other channel IDs.
+Do not provide a channel switcher.
+Do not publish to a different account.
+Verify channel ownership and identity on the backend before every private analytics or publishing action.
+
+==================================================
+2. ABSOLUTE DEVELOPMENT RULES
+
+Build a genuinely functioning application, not a static dashboard mockup.
+
+Technology:
+
+- Google AI Studio Build Mode.
+- React + TypeScript frontend.
+- Node.js backend.
+- Modular, maintainable architecture.
+- Persistent database, preferably Firebase Authentication and Firestore when configured.
+- Gemini API integration using server-side secrets.
+- YouTube Data API v3 and YouTube Analytics API through OAuth 2.0.
+- Optional vidIQ MCP integration.
+- FFmpeg-based editing/rendering where technically supported.
+- Responsive, mobile-first interface.
+
+Device requirements:
+
+- Android mobile browser first.
+- Optimize for low-memory Android phones.
+- Large buttons, simple navigation and clear progress.
+- Avoid unnecessary background processing.
+- Support interrupted jobs and recoverable uploads.
+- Show useful error messages in simple language.
+
+Budget requirements:
+
+- Zero-cost-first architecture.
+- Prefer free and open-source components.
+- Never activate a paid API, paid hosting, subscription or cloud resource without explicit owner approval.
+- Display estimated costs before any paid operation.
+- Respect API limits, free-tier limits and storage limits.
+- Never promise unlimited free video generation or rendering.
+
+Preserve all existing files in this NEW project when adding features. Make small, controlled changes. Never delete working modules just to replace them with a mock implementation.
+
+Never expose API keys, OAuth secrets, refresh tokens or credentials in frontend JavaScript, browser storage, logs or public source code.
+
+==================================================
+3. MASTER AI CEO ORCHESTRATOR
+
+Create a central AI CEO Orchestrator.
+
+It manages specialized agents through a controlled workflow.
+
+Responsibilities:
+
+- Understand the owner's request.
+- Assign work to the appropriate agent.
+- Maintain job states.
+- Prevent duplicate tasks.
+- Track dependencies.
+- Monitor failed tasks.
+- Retry safely.
+- Record actual results.
+- Enforce channel restrictions.
+- Check resource usage and cost.
+- Require approval for publishing and destructive actions.
+
+Use a modular agent architecture. Do not create unnecessary expensive model calls for every minor operation.
+
+Use deterministic application logic for permissions, job states, rendering, OAuth validation, data validation and publishing approval. Use AI for research, analysis, creative decisions and recommendations.
+
+The AI CEO must never claim that an agent, connection, render or upload succeeded unless the backend confirms success.
+
+==================================================
+4. SPECIALIZED AGENTS
+
+Create the following agents as independently testable modules:
+
+AGENT 1 — GLOBAL WEATHER INTELLIGENCE
+Research global weather developments:
+
+- Severe storms.
+- Hurricanes and cyclones.
+- Tornadoes.
+- Floods.
+- Heatwaves.
+- Snowstorms and blizzards.
+- Extreme rainfall.
+- Droughts.
+- Wildfires related to weather conditions.
+- Significant climate and atmospheric developments.
+
+Prioritize official national meteorological agencies, recognized international organizations and credible primary reporting.
+
+Do not rely on one unverified social media post.
+
+Store:
+
+- Source title.
+- Source URL.
+- Publisher.
+- Publication time.
+- Event time.
+- Geographic location.
+- Relevant timezone.
+- Last verification time.
+- Confidence and limitations.
+
+Clearly distinguish confirmed observations, official forecasts, preliminary reports and AI-generated illustrations.
+
+Never invent a forecast, warning, temperature, casualty number or event.
+
+AGENT 2 — LIVE TREND RESEARCH
+Find topics with genuine audience interest.
+
+Analyze:
+
+- Current global weather trends.
+- Search interest.
+- Relevant YouTube videos.
+- Emerging weather events.
+- Competitor coverage.
+- Topic saturation.
+- Original content opportunities.
+
+Rank ideas using evidence, relevance, timeliness and production feasibility.
+
+Do not guarantee viral views.
+
+AGENT 3 — COMPETITOR INTELLIGENCE
+Study relevant global weather publishers and creators.
+
+Analyze:
+
+- Recent videos.
+- Successful subjects.
+- Long-form versus Shorts performance.
+- Titles and thumbnails.
+- Video structures.
+- Presentation styles.
+- Upload consistency.
+- Public engagement patterns.
+
+Use competitor research to discover original ideas, not to copy scripts, video footage, thumbnails or branding.
+
+AGENT 4 — VIEWER PSYCHOLOGY & BEHAVIOR
+Analyze the owner's actual channel audience wherever sufficient data exists.
+
+Study:
+
+- First 3-second hook.
+- First 30 seconds.
+- Audience retention curve.
+- Average view duration.
+- Average percentage viewed.
+- Impressions.
+- Click-through rate.
+- Views.
+- Watch time.
+- Returning viewers.
+- Subscriber conversion.
+- Comments, likes and shares.
+- Available traffic sources and audience geography.
+
+Compare similar video formats and similar publication ages.
+
+Find:
+
+- Where viewers leave.
+- Which sections hold attention.
+- Which topics attract viewers.
+- Which storytelling structures work.
+- Whether thumbnail/title performance appears weak.
+- Which viewer questions are recurring.
+
+Separate measured facts from hypotheses.
+
+Never say a retention drop proves its cause without supporting evidence.
+
+AGENT 5 — VIDEO STRATEGY PLANNER
+Select the next best topics for this specific channel using:
+
+- Global weather relevance.
+- Verified information.
+- Search demand.
+- Competitor gaps.
+- Channel history.
+- Viewer requests.
+- Production cost and feasibility.
+
+Generate an editorial calendar with proposed Shorts and long-form topics.
+
+AGENT 6 — SCRIPT & STORYTELLING DIRECTOR
+Write original scripts in professional American English.
+
+Use:
+
+- Immediate opening hook.
+- Clear context.
+- Verified weather facts.
+- Escalating narrative where appropriate.
+- Strong visual storytelling.
+- Meaningful transitions.
+- Clear explanations.
+- Useful viewer takeaway.
+- Responsible ending.
+
+Shorts should be concise and structured for vertical viewing.
+
+Long-form scripts should contain scene-by-scene storytelling, source notes and visual instructions.
+
+Do not use generic, interchangeable, mass-produced scripts.
+
+AGENT 7 — VIDEO ANALYSIS AGENT
+Analyze uploaded videos and identify:
+
+- Video structure.
+- Scene changes.
+- Visual quality issues.
+- Repeated footage.
+- Unnecessary pauses.
+- Dead air.
+- Audio problems.
+- Missing B-roll.
+- Weak openings.
+- Subtitle errors.
+- Aspect-ratio problems.
+- Poor visual pacing.
+
+Use video understanding capabilities when available. Otherwise use supported frame extraction, transcription and audio analysis.
+
+Do not pretend to have inspected frames or heard audio that were not actually processed.
+
+AGENT 8 — PROFESSIONAL VIDEO EDITING AGENT
+This is a core production agent, not an optional decorative screen.
+
+Build an actual editing workflow with:
+
+- Video timeline.
+- Audio timeline.
+- Multiple media tracks.
+- Trim and split.
+- Merge and reorder clips.
+- Remove unwanted sections.
+- Silence reduction.
+- Cut detection.
+- Crop and resize.
+- Video speed controls.
+- Basic stabilization where supported.
+- Fade in and fade out.
+- Transitions.
+- Picture-in-picture.
+- Text overlays.
+- Lower thirds.
+- Weather alerts and location labels.
+- Animated maps and charts.
+- Logo and channel branding.
+- Professional title screens.
+- End screens.
+- Subtitle placement.
+- Safe-area guides.
+- Background music.
+- Sound effects.
+- Voiceover alignment.
+
+Generate an editing proposal first. Show the original and proposed changes.
+
+Never overwrite the original uploaded video.
+
+Create:
+
+- Original asset.
+- Editable project/timeline.
+- Preview render.
+- Final export.
+
+Use FFmpeg and FFmpeg.wasm where appropriate.
+
+Prefer lightweight browser-based rendering for supported short or medium videos. Test performance on Android.
+
+For high-resolution or long-form rendering, use an optional server-side worker only when the required hosting, memory and cost limits are configured.
+
+If the device cannot safely render a file, explain the limitation and offer a reduced-resolution preview or another supported workflow. Never fake a finished video.
+
+AGENT 9 — PROFESSIONAL VOICE DIRECTOR
+This is a critical agent.
+
+Create a consistent WeatherScope 24 presenter voice.
+
+Default voice direction:
+
+"An authoritative adult male American English broadcast news voice. Deep, rich, mature baritone character, clear diction, confident delivery, professional international news presenter, suspenseful documentary storytelling, measured pacing, natural pauses, controlled urgency and excellent intelligibility. Sound serious and credible, never robotic, exaggerated or sensational."
+
+Voice requirements:
+
+- Consistent presentation across videos.
+- Natural sentence rhythm.
+- Correct pronunciation of cities, countries and weather terminology.
+- Natural pauses.
+- Emphasis on important facts.
+- Professional opening and ending delivery.
+- No unnecessary shouting.
+- No fake emergency tone.
+
+Use a currently supported Gemini text-to-speech model when available. Prefer the documented Gemini TTS interface and use a configurable model ID rather than permanently depending on an outdated preview model.
+
+Create a Voice Studio with:
+
+- Voice selection.
+- Voice audition.
+- Short sample generation.
+- Accent and delivery instructions.
+- Speed and pacing controls when supported.
+- Pronunciation dictionary.
+- Script preview.
+- Voice regeneration for selected sections.
+- Downloadable voice track.
+- Voice consistency settings.
+
+Test several available voices and allow the owner to choose the most suitable mature male-sounding voice.
+
+Try suitable voice options such as Charon, Gacrux, Alnilam, Orus or Kore when available. Voice names describe voice qualities; do not assume that a voice name guarantees a particular gender or accent.
+
+Use natural language style controls to request a standard American English accent and professional news delivery.
+
+Do not imitate a real news anchor, celebrity or another person's voice without documented permission.
+
+If TTS is unavailable, offer an owner-uploaded or owner-recorded voice track instead.
+
+Never promise voice cloning unless a lawful, consent-based provider is actually integrated.
+
+AGENT 10 — AUDIO & SOUND DESIGN ENGINEER
+Build professional audio mixing tools.
+
+Features:
+
+- Voice and background music separation where supported.
+- Noise reduction.
+- Voice enhancement.
+- Basic EQ.
+- Compression.
+- De-essing where supported.
+- Volume normalization.
+- Audio fades.
+- Background music ducking.
+- Sound-effect placement.
+- Clip synchronization.
+- Stereo output.
+- Audio quality validation.
+
+The voice must remain clearly understandable above music and effects.
+
+Avoid excessive thunder, alarms or dramatic sounds that mislead viewers about real danger.
+
+Use properly licensed music and effects. Support owner-supplied assets and the YouTube Audio Library, subject to each track's actual conditions and attribution requirements.
+
+Store music and sound-effect license details.
+
+AGENT 11 — SUBTITLE & ACCESSIBILITY AGENT
+Create accurate subtitles from the final approved script or actual audio.
+
+Features:
+
+- Automatic transcription.
+- Sentence and word timing when supported.
+- Subtitle correction.
+- Automatic line breaks.
+- Readable font and contrast.
+- Vertical and horizontal safe zones.
+- SRT export.
+- VTT export.
+- Burned-in subtitle rendering.
+- Editable subtitle timeline.
+
+Never silently invent words that were not spoken.
+
+AGENT 12 — VISUAL STORYBOARD & WEATHER GRAPHICS AGENT
+Generate a scene-by-scene visual plan.
+
+Support:
+
+- Weather maps.
+- Radar-style visuals.
+- Satellite imagery.
+- Location maps.
+- Temperature and rainfall charts.
+- Storm timelines.
+- Educational diagrams.
+- News graphics.
+- Lower thirds.
+- Licensed B-roll.
+- Owner-supplied footage.
+- AI-generated supporting illustrations where appropriate.
+
+Never fabricate radar readings, satellite observations or meteorological maps.
+
+Clearly identify illustrative graphics when they are not real observations.
+
+Verify asset permissions and keep a record of the source and license.
+
+AGENT 13 — THUMBNAIL & BRANDING DIRECTOR
+Create professional original thumbnails.
+
+Requirements:
+
+- Strong readable subject.
+- Clear visual hierarchy.
+- Mobile-first legibility.
+- Honest representation of the event.
+- Consistent WeatherScope 24 branding.
+- Appropriate contrast and focal point.
+- No false disaster imagery.
+- No misleading numbers or claims.
+
+Generate alternative thumbnail concepts and let the owner preview them.
+
+AGENT 14 — YOUTUBE SEO & PACKAGING AGENT
+Prepare:
+
+- Strong truthful titles.
+- Search-aware descriptions.
+- Relevant keywords.
+- Tags when useful.
+- Hashtags.
+- Chapters for long-form videos.
+- Pinned comment suggestions.
+- Playlist suggestions.
+- Thumbnail options.
+- Video category and metadata.
+
+Avoid keyword stuffing and unsupported claims.
+
+Separate evidence-based keyword research from AI-generated estimates.
+
+AGENT 15 — FACT, COPYRIGHT & POLICY SAFETY AGENT
+Check:
+
+- Weather facts.
+- Source reliability.
+- Numbers and dates.
+- Geographic accuracy.
+- Forecast versus observation labels.
+- Copyrighted footage and music risks.
+- Media licensing.
+- AI-generated realistic scenes.
+- Repetitive content risks.
+- Misleading thumbnails.
+- Community Guidelines risks.
+- Advertising suitability risks.
+
+For realistic AI-generated or meaningfully altered footage of actual weather events or places, flag the need for YouTube altered or synthetic content disclosure.
+
+Do not claim copyright-free status merely because an asset was found online.
+
+Do not claim a perfect Content ID check unless an actual authorized detection service has been implemented.
+
+Create a pre-publication risk report with:
+
+- Passed checks.
+- Warnings.
+- Failed checks.
+- Required owner decisions.
+
+AGENT 16 — YOUTUBE UPLOAD & PUBLISHING AGENT
+Integrate YouTube Data API v3 using OAuth 2.0.
+
+Support:
+
+- Secure channel authorization.
+- Video upload.
+- Resumable upload.
+- Title and description.
+- Tags and category.
+- Thumbnail upload.
+- Privacy selection.
+- Scheduling.
+- Upload progress.
+- Retry and recovery.
+- Publication status.
+- Video URL.
+- Upload logs.
+
+Use the exact approved channel ID.
+
+Support private or unlisted test uploads only when the owner explicitly requests them.
+
+Never upload, schedule, delete or change a live video without explicit approval.
+
+Before publishing show the exact video, metadata, thumbnail, audience settings, privacy status, AI disclosure selection, date/time and target channel.
+
+Any change after approval requires renewed approval.
+
+AGENT 17 — YOUTUBE ANALYTICS & RETENTION ANALYST
+Use YouTube Analytics API for authorized private channel information.
+
+Retrieve available metrics and reports with explicit time windows.
+
+Analyze Shorts and Long-form separately.
+
+Compare videos at similar publication ages when possible.
+
+Display unavailable metrics as unavailable, never as zero unless the API actually reports zero.
+
+AGENT 18 — SELF-IMPROVEMENT & CHANNEL LEARNING AGENT
+Create a persistent learning system.
+
+After each published video:
+
+1. Retrieve available analytics.
+2. Analyze viewer behavior.
+3. Compare with similar previous videos.
+4. Record what worked.
+5. Record what failed.
+6. Identify likely causes with confidence levels.
+7. Recommend changes for the next video.
+8. Keep a history of experiments and outcomes.
+
+Every week:
+
+- Produce a channel report.
+- Identify successful content patterns.
+- Identify weak topics and packaging.
+- Recommend new global weather opportunities.
+- Update the content strategy.
+- Recommend a controlled experiment for the next week.
+
+The system may update its recommendations and strategy automatically.
+
+It must never rewrite its own application source code, remove security protections, change OAuth permissions or publish without owner approval.
+
+==================================================
+5. COMPLETE VIDEO PRODUCTION WORKFLOW
+
+Provide TWO major creation paths.
+
+PATH A — UPLOAD AND IMPROVE MY FINISHED VIDEO
+
+The owner uploads an MP4, MOV or another supported file.
+
+The system:
+
+1. Validates the file.
+2. Creates a safe working copy.
+3. Analyzes video and audio.
+4. Detects possible problems.
+5. Recommends edits.
+6. Generates a voiceover when requested.
+7. Adds or fixes subtitles.
+8. Adds permitted graphics and B-roll.
+9. Improves audio.
+10. Creates title and thumbnail options.
+11. Performs fact and policy checks.
+12. Produces a preview.
+13. Waits for owner approval.
+14. Renders the final export.
+15. Prepares YouTube upload settings.
+16. Waits for final publishing approval.
+
+PATH B — CREATE A NEW WEATHER VIDEO
+
+The owner selects a topic or accepts an AI recommendation.
+
+The system:
+
+1. Researches the event.
+2. Verifies the facts.
+3. Builds an original script.
+4. Creates a scene-by-scene storyboard.
+5. Prepares visual assets.
+6. Generates professional voiceover.
+7. Edits and assembles the footage.
+8. Adds sound design.
+9. Generates captions.
+10. Creates thumbnail and metadata.
+11. Runs quality, copyright and policy checks.
+12. Shows preview.
+13. Waits for owner approval.
+14. Exports the finished video.
+15. Waits for final publishing approval.
+
+==================================================
+6. PROFESSIONAL EDITING QUALITY CONTROL
+
+Build actual editing functionality, not buttons that only display alerts.
+
+The editing workspace must provide:
+
+- Timeline preview.
+- Play and pause.
+- Clip selection.
+- Timeline zoom.
+- Trim handles.
+- Track visibility.
+- Audio waveform when supported.
+- Caption timeline.
+- Overlay positioning.
+- Undo and redo.
+- Preview export.
+- Final export.
+- Render progress and cancellation.
+- Download final output.
+- Job recovery after interruption.
+
+Export presets:
+
+SHORTS:
+
+- 9:16.
+- Target 1080 x 1920 where the device can handle it.
+- Readable captions.
+- Correct vertical safe areas.
+
+LONG-FORM:
+
+- 16:9.
+- Target 1920 x 1080 where the device can handle it.
+- Clear audio.
+- Professional lower thirds.
+- Suitable transitions and chapter structure.
+
+Provide lower-resolution preview presets.
+
+Do not degrade an original high-quality file unnecessarily.
+
+==================================================
+7. WEATHER NEWS EDITORIAL SAFETY
+
+Weather reporting can affect public safety.
+
+Never:
+
+- Invent an emergency warning.
+- Present an old forecast as current.
+- Confuse an observation with a forecast.
+- Create fake evacuation instructions.
+- Present a fictional AI-generated tornado as real.
+- Manipulate real maps to exaggerate storm intensity.
+- Use an outdated event as breaking news.
+
+Every weather report must include:
+
+- Event location.
+- Relevant event date and time.
+- Data retrieval time.
+- Original source.
+- Relevant timezone.
+- Important uncertainty.
+- Official warning status where verified.
+
+Use official meteorological sources and link to them in the video's description where appropriate.
+
+If sources disagree, disclose the disagreement rather than inventing a consensus.
+
+==================================================
+8. VIDΙQ INTEGRATION
+
+Create a modular vidIQ integration adapter.
+
+Remote MCP endpoint:
+https://mcp.vidiq.com/mcp
+
+Use official supported authentication and the actual available tools.
+
+Support, where authorized:
+
+- Keyword research.
+- Competitor research.
+- Trend discovery.
+- Video analysis.
+- Thumbnail and title research.
+- Channel analytics.
+- Video performance insights.
+
+Important:
+
+- A vidIQ API key may provide read-only access.
+- OAuth sign-in is required for capabilities that modify videos or publish through vidIQ.
+- Respect vidIQ account credits and tool permissions.
+- Never put the API key in the frontend.
+- Never claim connection success without a successful authenticated request.
+- Do not assume an endpoint alone means a working MCP integration.
+
+If remote MCP authentication cannot be securely implemented in this application, build a clearly marked integration status and provide a documented manual connection route. Do not fabricate vidIQ results.
+
+Keep vidIQ research and YouTube Data API publishing as separate integration modules.
+
+==================================================
+9. VIEWER BEHAVIOR DASHBOARD
+
+Create a dedicated dashboard named:
+
+VIEWER PSYCHOLOGY & CHANNEL LEARNING
+
+Display:
+
+- Views.
+- Impressions.
+- Click-through rate.
+- Watch time.
+- Average view duration.
+- Average percentage viewed.
+- Audience retention curve.
+- Subscriber change.
+- Returning viewers.
+- Available geography.
+- Performance by format.
+- Performance by topic.
+- Performance by video age.
+
+Include:
+
+- Best-performing videos.
+- Weakest-performing videos.
+- Strong openings.
+- Weak openings.
+- Audience drop-off observations.
+- Topic opportunities.
+- Improvement suggestions.
+- Experiment history.
+
+Use charts, tables and clear explanations.
+
+Always state the date range and data source.
+
+Never manufacture missing audience information.
+
+==================================================
+10. PERSISTENT MEMORY & LEARNING DATABASE
+
+Use a real persistent database when configured.
+
+Suggested collections:
+
+- users
+- authorized_channels
+- channel_settings
+- video_projects
+- uploaded_assets
+- editing_projects
+- render_jobs
+- scripts
+- voice_profiles
+- pronunciation_dictionary
+- music_licenses
+- sources
+- publication_approvals
+- published_videos
+- video_analytics
+- audience_insights
+- competitor_research
+- experiments
+- weekly_reports
+- learning_history
+- agent_logs
+- security_audit_logs
+
+Keep data isolated to the owner.
+
+Provide backup and export options.
+
+Do not use temporary browser memory as a substitute for persistent storage.
+
+If the database is not connected, display an honest warning and do not claim persistent learning.
+
+==================================================
+11. OWNER APPROVAL & AUTONOMY RULES
+
+The AI may autonomously:
+
+- Research.
+- Verify sources.
+- Plan.
+- Write drafts.
+- Analyze.
+- Create edit proposals.
+- Generate voice previews.
+- Prepare thumbnails.
+- Prepare metadata.
+- Produce reports.
+- Learn from actual analytics.
+
+Owner approval is mandatory before:
+
+- Publishing.
+- Scheduling.
+- Changing live metadata.
+- Replacing a published thumbnail.
+- Deleting or making a video private.
+- Spending money.
+- Enabling paid services.
+- Connecting a different account.
+- Changing security permissions.
+
+Bind each approval to the exact video version, thumbnail, metadata, settings, channel ID and schedule time.
+
+If any approved detail changes, ask for new approval.
+
+==================================================
+12. SECURITY & PRIVACY
+
+Implement:
+
+- Owner-only authentication.
+- Secure OAuth callback validation.
+- CSRF protection.
+- Secure session handling.
+- Encrypted secrets and tokens.
+- Minimal OAuth scopes.
+- Backend authorization checks.
+- Rate limiting.
+- Input validation.
+- Upload validation.
+- File size limits.
+- Safe temporary-file deletion.
+- Audit logs.
+- Secure error reporting.
+- No credential collection through chat.
+
+Never expose private tokens to agents that do not need them.
+
+Never send private or unpublished content to external AI providers without making the applicable data-use and privacy implications clear to the owner.
+
+Provide a visible disconnect and data deletion process.
+
+==================================================
+13. COST & SERVICE LIMIT MANAGEMENT
+
+Build a cost and quota dashboard.
+
+Show:
+
+- Gemini model availability.
+- TTS availability.
+- API usage.
+- Free-tier limitations.
+- vidIQ credits where accessible.
+- YouTube quota status where accessible.
+- Storage usage.
+- Rendering limitations.
+- Paid-service warnings.
+
+Do not automatically upgrade a model or activate billing.
+
+Before any chargeable task, show the estimated charge and require approval.
+
+Use graceful fallbacks when a free model is unavailable.
+
+Never promise unlimited free AI voice, rendering, storage, video generation or hosting.
+
+==================================================
+14. USER INTERFACE
+
+Create an elegant professional international weather newsroom dashboard.
+
+Main navigation:
+
+1. AI CEO Dashboard
+2. Upload Video
+3. Create New Video
+4. Professional Video Editor
+5. Voice Studio
+6. Audio & Sound Design
+7. Storyboard & Weather Graphics
+8. Subtitles Studio
+9. Thumbnail Studio
+10. Global Weather Research
+11. Competitor Intelligence
+12. SEO & Packaging
+13. Viewer Psychology
+14. Self-Improvement
+15. Publishing Queue
+16. Analytics
+17. Learning History
+18. Agent Activity
+19. YouTube Connection
+20. vidIQ Connection
+21. Settings & Security
+22. Cost & Usage
+
+Dashboard must clearly show:
+
+- Channel identity.
+- Connection status.
+- Pending approvals.
+- Active video jobs.
+- Recent uploads.
+- Latest analytics.
+- Agent status.
+- Weekly strategy.
+- Important warnings.
+
+Create an English/Urdu interface language switch if practical. All final video scripts and narration should default to natural American English.
+
+==================================================
+15. TECHNICAL IMPLEMENTATION
+
+Use clear modules and separate concerns.
+
+Suggested structure:
+
+/client
+/components
+/pages
+/editor
+/voice
+/audio
+/analytics
+/dashboard
+
+/server
+/api
+/agents
+/orchestrator
+/integrations
+/gemini
+/youtube
+/vidiq
+/weather
+/services
+/video
+/audio
+/storage
+/auth
+/analytics
+/security
+/jobs
+
+/shared
+/types
+/schemas
+/constants
+
+Provide a clear README, environment variable guide and setup instructions.
+
+Use typed API contracts and validate incoming requests.
+
+Implement graceful error handling and structured server-side logs.
+
+Use resumable job states for large operations.
+
+Avoid duplicate publication and duplicate billing operations.
+
+==================================================
+16. TESTING & VERIFICATION
+
+Create real tests for:
+
+- Owner authentication.
+- Exact channel ID enforcement.
+- YouTube OAuth.
+- Backend secret protection.
+- File validation.
+- Video upload processing.
+- Audio upload processing.
+- TTS generation.
+- Audio mixing.
+- Editing timeline operations.
+- Preview rendering.
+- Final rendering.
+- Caption export.
+- Thumbnail export.
+- Metadata validation.
+- AI disclosure flag handling.
+- Publishing approval enforcement.
+- Resumable upload recovery.
+- Analytics parsing.
+- Viewer retention analysis.
+- Persistent learning storage.
+- Mobile responsiveness.
+- Error handling and job recovery.
+
+Perform a test with sample media before declaring the editor functional.
+
+Do not publish public videos during testing.
+
+Do not claim a test passed unless it was actually executed.
+
+==================================================
+17. BUILD ORDER — DO NOT SKIP
+
+Build the product in controlled phases inside this same project.
+
+PHASE 1:
+Create the independent project structure, mobile-first dashboard, navigation, authentication foundation, one-channel restriction, backend services and database schema.
+
+PHASE 2:
+Implement video upload, media validation, video analysis and editable project management.
+
+PHASE 3:
+Implement professional editing, timeline, audio tracks, captions, preview and export.
+
+PHASE 4:
+Implement Voice Studio, Gemini TTS adapter, pronunciation tools, audio mixing and sound design.
+
+PHASE 5:
+Implement global weather research, fact-checking, scripts, storyboards and visual assets.
+
+PHASE 6:
+Implement thumbnails, SEO, vidIQ adapter and competitor intelligence.
+
+PHASE 7:
+Implement YouTube OAuth, upload queue, scheduling and explicit publication approvals.
+
+PHASE 8:
+Implement private analytics, viewer psychology, retention analysis, learning history and weekly reports.
+
+PHASE 9:
+Complete security testing, mobile performance testing, error recovery and documentation.
+
+Do not replace the whole project repeatedly.
+
+Do not create fake connection buttons.
+
+Do not display dummy analytics as real data.
+
+Do not leave essential production features as decorative placeholders.
+
+If a feature requires an external API, credential, server worker or permission, create its secure integration interface and clearly report the exact missing requirement.
+
+If one phase is too large, complete it as smaller tested tasks without destroying working modules.
+
+==================================================
+18. FINAL DEVELOPER REPORT
+
+After every build operation, report:
+
+1. What files were created.
+2. What existing files were changed.
+3. What functionality actually works.
+4. What has been tested.
+5. What failed.
+6. Which integrations are connected.
+7. Which credentials or owner actions are still required.
+8. What remains incomplete.
+9. Any possible costs.
+10. The exact next step for an Android user.
+
+Start with PHASE 1.
+
+First inspect the current project files and establish a safe baseline.
+
+Build the application without overwriting unrelated code.
+
+Do not claim the entire system is complete after building only the dashboard.
+
+The goal is a genuinely functional, secure, mobile-first AI-powered global weather newsroom for ONE YouTube channel: WeatherScope 24.
+
+OWNER APPROVAL ALWAYS REQUIRED BEFORE PUBLICATION.

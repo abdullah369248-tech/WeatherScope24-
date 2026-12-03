@@ -1,0 +1,38 @@
+name: WeatherScope 24 AI CEO CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['feature/**', 'upgrade/**']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run lint
+
+      - name: Audit Firestore security rules
+        run: npm run lint:rules
+
+      - name: Run Phase 1 & Skills/GitHub verification tests
+        run: node tests/phase1.test.ts && node tests/github_skills.test.ts && node firestore.rules.test.ts
+
+      - name: Production build check
+        run: npm run build

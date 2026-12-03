@@ -1,0 +1,786 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isSignedIn() && request.auth.token.email == 'abdullah369248@gmail.com';
+    }
+
+    function isOwnerUser() {
+      return isSignedIn() && (
+        isBootstrappedOwner() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwnerDoc() {
+      return isOwnerUser() && existing().ownerUid == request.auth.uid;
+    }
+
+    function isOwnerOrMissingForGet() {
+      return isOwnerUser() && (resource == null || existing().ownerUid == request.auth.uid);
+    }
+
+    function isLockedChannel(channelId) {
+      return channelId is string && channelId == 'UCKbTLYwThc5mbGC2XlhVePA';
+    }
+
+    function projectOwnedByCaller(projectId) {
+      return isValidId(projectId)
+        && exists(/databases/$(database)/documents/video_projects/$(projectId))
+        && get(/databases/$(database)/documents/video_projects/$(projectId)).data.ownerUid == request.auth.uid;
+    }
+
+    // 1. Admins
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() <= 254 && data.email == request.auth.token.email
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.role == 'owner'
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isOwnerUser() && request.auth.uid == uid;
+      allow list: if isOwnerUser() && resource.data.uid == request.auth.uid;
+      allow create: if isValidId(uid) && isBootstrappedOwner() && uid == request.auth.uid
+        && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isBootstrappedOwner() && uid == request.auth.uid
+        && isValidAdminUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 2. Authorized Channels (One-Channel Lock)
+    function isValidAuthorizedChannel(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'channelTitle', 'channelHandle', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'channelTitle', 'channelHandle', 'primaryMarket', 'publishingLanguage', 'ownerTimezone', 'oauthConnected', 'verifiedAt', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && data.channelTitle is string && data.channelTitle.size() >= 1 && data.channelTitle.size() <= 80
+        && data.channelHandle is string && data.channelHandle.size() >= 1 && data.channelHandle.size() <= 40
+        && (!('primaryMarket' in data) || (data.primaryMarket is string && data.primaryMarket.size() <= 60))
+        && (!('publishingLanguage' in data) || (data.publishingLanguage is string && data.publishingLanguage.size() <= 60))
+        && (!('ownerTimezone' in data) || (data.ownerTimezone is string && data.ownerTimezone.size() <= 60))
+        && (!('oauthConnected' in data) || data.oauthConnected is bool)
+        && (!('verifiedAt' in data) || data.verifiedAt is timestamp)
+        && data.createdAt is timestamp;
+    }
+
+    match /authorized_channels/{channelId} {
+      allow get: if isValidId(channelId) && isLockedChannel(channelId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(channelId) && isLockedChannel(channelId) && isOwnerUser()
+        && isValidAuthorizedChannel(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(channelId) && isLockedChannel(channelId) && isOwnerDoc()
+        && isValidAuthorizedChannel(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().channelId == existing().channelId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['oauthConnected', 'verifiedAt', 'ownerTimezone']);
+      allow delete: if false;
+    }
+
+    // 3. Channel Settings
+    function isValidChannelSettings(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'uiLanguage', 'timezone', 'autoPublishAllowed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'uiLanguage', 'themeMode', 'timezone', 'shortsDailyTarget', 'longFormWeeklyTarget', 'activeVoiceProfileId', 'autoPublishAllowed', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && data.uiLanguage in ['en', 'ur']
+        && (!('themeMode' in data) || data.themeMode in ['light', 'dark'])
+        && data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64
+        && (!('shortsDailyTarget' in data) || (data.shortsDailyTarget is int && data.shortsDailyTarget >= 0 && data.shortsDailyTarget <= 10))
+        && (!('longFormWeeklyTarget' in data) || (data.longFormWeeklyTarget is int && data.longFormWeeklyTarget >= 0 && data.longFormWeeklyTarget <= 14))
+        && (!('activeVoiceProfileId' in data) || (data.activeVoiceProfileId is string && data.activeVoiceProfileId.size() <= 128))
+        && data.autoPublishAllowed == false
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /channel_settings/{settingId} {
+      allow get: if isValidId(settingId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(settingId) && isOwnerUser()
+        && isValidChannelSettings(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) && isOwnerDoc()
+        && isValidChannelSettings(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().channelId == existing().channelId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['uiLanguage', 'themeMode', 'timezone', 'shortsDailyTarget', 'longFormWeeklyTarget', 'activeVoiceProfileId', 'updatedAt']);
+      allow delete: if isValidId(settingId) && isOwnerDoc();
+    }
+
+    // 4. Video Projects
+    function isValidVideoProject(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'title', 'format', 'workflowPath', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'title', 'format', 'workflowPath', 'status', 'topic', 'aiDisclosureRequired', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.format in ['short', 'long_form']
+        && data.workflowPath in ['improve_upload', 'create_new']
+        && data.status in ['draft', 'analyzing', 'editing', 'review_pending', 'approved_for_export', 'exported', 'approval_pending', 'published', 'archived']
+        && (!('topic' in data) || (data.topic is string && data.topic.size() <= 240))
+        && (!('aiDisclosureRequired' in data) || data.aiDisclosureRequired is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /video_projects/{projectId} {
+      allow get: if isValidId(projectId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(projectId) && isOwnerUser()
+        && isValidVideoProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) && isOwnerDoc()
+        && existing().status != 'published'
+        && isValidVideoProject(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().channelId == existing().channelId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'format', 'status', 'topic', 'aiDisclosureRequired', 'updatedAt']);
+      allow delete: if isValidId(projectId) && isOwnerDoc() && existing().status != 'published';
+    }
+
+    // 5. Uploaded Assets
+    function isValidUploadedAsset(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'projectId', 'fileName', 'mimeType', 'sizeBytes', 'status', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'projectId', 'fileName', 'mimeType', 'sizeBytes', 'durationSec', 'status', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && isValidId(data.projectId)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 80
+        && data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 2147483648
+        && (!('durationSec' in data) || (data.durationSec is number && data.durationSec >= 0))
+        && data.status in ['validated', 'analyzing', 'ready', 'rejected']
+        && data.createdAt is timestamp;
+    }
+
+    match /uploaded_assets/{assetId} {
+      allow get: if isValidId(assetId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(assetId) && isOwnerUser()
+        && isValidUploadedAsset(incoming())
+        && projectOwnedByCaller(incoming().projectId)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(assetId) && isOwnerDoc()
+        && isValidUploadedAsset(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().channelId == existing().channelId
+        && incoming().projectId == existing().projectId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['durationSec', 'status']);
+      allow delete: if isValidId(assetId) && isOwnerDoc();
+    }
+
+    // 6. Editing Projects
+    function isValidEditingProject(data) {
+      return data.keys().hasAll(['ownerUid', 'projectId', 'aspectRatio', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'projectId', 'aspectRatio', 'status', 'proposalSummary', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.projectId)
+        && data.aspectRatio in ['9:16', '16:9']
+        && data.status in ['proposal_ready', 'editing', 'preview_ready', 'export_ready']
+        && (!('proposalSummary' in data) || (data.proposalSummary is string && data.proposalSummary.size() <= 2000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /editing_projects/{editId} {
+      allow get: if isValidId(editId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(editId) && isOwnerUser()
+        && isValidEditingProject(incoming())
+        && projectOwnedByCaller(incoming().projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(editId) && isOwnerDoc()
+        && isValidEditingProject(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().projectId == existing().projectId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['aspectRatio', 'status', 'proposalSummary', 'updatedAt']);
+      allow delete: if isValidId(editId) && isOwnerDoc();
+    }
+
+    // 7. Render Jobs
+    function isValidRenderJob(data) {
+      return data.keys().hasAll(['ownerUid', 'projectId', 'preset', 'status', 'progressPct', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'projectId', 'preset', 'status', 'progressPct', 'errorMessage', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.projectId)
+        && data.preset in ['shorts_1080x1920', 'shorts_preview_540x960', 'long_1920x1080', 'long_preview_960x540']
+        && data.status in ['queued', 'running', 'paused', 'completed', 'failed', 'cancelled']
+        && data.progressPct is int && data.progressPct >= 0 && data.progressPct <= 100
+        && (!('errorMessage' in data) || (data.errorMessage is string && data.errorMessage.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /render_jobs/{jobId} {
+      allow get: if isValidId(jobId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(jobId) && isOwnerUser()
+        && isValidRenderJob(incoming())
+        && projectOwnedByCaller(incoming().projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(jobId) && isOwnerDoc()
+        && existing().status != 'completed'
+        && isValidRenderJob(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().projectId == existing().projectId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'progressPct', 'errorMessage', 'updatedAt']);
+      allow delete: if isValidId(jobId) && isOwnerDoc();
+    }
+
+    // 8. Scripts
+    function isValidScriptRecord(data) {
+      return data.keys().hasAll(['ownerUid', 'projectId', 'title', 'format', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'projectId', 'title', 'format', 'hook', 'body', 'sourceNotes', 'status', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && isValidId(data.projectId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.format in ['short', 'long_form']
+        && (!('hook' in data) || (data.hook is string && data.hook.size() <= 600))
+        && (!('body' in data) || (data.body is string && data.body.size() <= 20000))
+        && (!('sourceNotes' in data) || (data.sourceNotes is string && data.sourceNotes.size() <= 4000))
+        && data.status in ['draft', 'fact_checked', 'approved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /scripts/{scriptId} {
+      allow get: if isValidId(scriptId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(scriptId) && isOwnerUser()
+        && isValidScriptRecord(incoming())
+        && projectOwnedByCaller(incoming().projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(scriptId) && isOwnerDoc()
+        && isValidScriptRecord(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().projectId == existing().projectId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'hook', 'body', 'sourceNotes', 'status', 'updatedAt']);
+      allow delete: if isValidId(scriptId) && isOwnerDoc();
+    }
+
+    // 9. Voice Profiles
+    function isValidVoiceProfile(data) {
+      return data.keys().hasAll(['ownerUid', 'name', 'voiceId', 'directionPrompt', 'isDefault', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'name', 'voiceId', 'directionPrompt', 'speakingRate', 'isDefault', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.voiceId is string && data.voiceId.size() >= 1 && data.voiceId.size() <= 40
+        && data.directionPrompt is string && data.directionPrompt.size() >= 1 && data.directionPrompt.size() <= 1200
+        && (!('speakingRate' in data) || (data.speakingRate is number && data.speakingRate >= 0.5 && data.speakingRate <= 1.5))
+        && data.isDefault is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /voice_profiles/{profileId} {
+      allow get: if isValidId(profileId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(profileId) && isOwnerUser()
+        && isValidVoiceProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(profileId) && isOwnerDoc()
+        && isValidVoiceProfile(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'voiceId', 'directionPrompt', 'speakingRate', 'isDefault', 'updatedAt']);
+      allow delete: if isValidId(profileId) && isOwnerDoc();
+    }
+
+    // 10. Pronunciation Dictionary
+    function isValidPronunciationEntry(data) {
+      return data.keys().hasAll(['ownerUid', 'term', 'phonetic', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'term', 'phonetic', 'region', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && data.term is string && data.term.size() >= 1 && data.term.size() <= 80
+        && data.phonetic is string && data.phonetic.size() >= 1 && data.phonetic.size() <= 120
+        && (!('region' in data) || (data.region is string && data.region.size() <= 80))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /pronunciation_dictionary/{termId} {
+      allow get: if isValidId(termId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(termId) && isOwnerUser()
+        && isValidPronunciationEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(termId) && isOwnerDoc()
+        && isValidPronunciationEntry(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['term', 'phonetic', 'region', 'updatedAt']);
+      allow delete: if isValidId(termId) && isOwnerDoc();
+    }
+
+    // 11. Music Licenses
+    function isValidMusicLicense(data) {
+      return data.keys().hasAll(['ownerUid', 'trackTitle', 'source', 'licenseType', 'attributionRequired', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'trackTitle', 'source', 'licenseType', 'attributionRequired', 'attributionText', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && data.trackTitle is string && data.trackTitle.size() >= 1 && data.trackTitle.size() <= 120
+        && data.source is string && data.source.size() >= 1 && data.source.size() <= 120
+        && data.licenseType is string && data.licenseType.size() >= 1 && data.licenseType.size() <= 120
+        && data.attributionRequired is bool
+        && (!('attributionText' in data) || (data.attributionText is string && data.attributionText.size() <= 500))
+        && data.createdAt is timestamp;
+    }
+
+    match /music_licenses/{licenseId} {
+      allow get: if isValidId(licenseId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(licenseId) && isOwnerUser()
+        && isValidMusicLicense(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(licenseId) && isOwnerDoc();
+    }
+
+    // 12. Weather Sources
+    function isValidWeatherSource(data) {
+      return data.keys().hasAll(['ownerUid', 'title', 'url', 'publisher', 'location', 'timezone', 'classification', 'confidence', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'title', 'url', 'publisher', 'eventTime', 'publishedTime', 'retrievedTime', 'location', 'timezone', 'classification', 'confidence', 'limitations', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 500
+        && data.publisher is string && data.publisher.size() >= 1 && data.publisher.size() <= 120
+        && (!('eventTime' in data) || (data.eventTime is string && data.eventTime.size() <= 64))
+        && (!('publishedTime' in data) || (data.publishedTime is string && data.publishedTime.size() <= 64))
+        && (!('retrievedTime' in data) || (data.retrievedTime is string && data.retrievedTime.size() <= 64))
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 120
+        && data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64
+        && data.classification in ['confirmed_observation', 'official_forecast', 'preliminary_report', 'ai_illustration']
+        && data.confidence in ['high', 'moderate', 'low']
+        && (!('limitations' in data) || (data.limitations is string && data.limitations.size() <= 1000))
+        && data.createdAt is timestamp;
+    }
+
+    match /sources/{sourceId} {
+      allow get: if isValidId(sourceId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(sourceId) && isOwnerUser()
+        && isValidWeatherSource(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(sourceId) && isOwnerDoc();
+    }
+
+    // 13. Publication Approvals (Strict Binding & Terminal Locking)
+    function isValidPublicationApproval(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'projectId', 'versionHash', 'title', 'privacyStatus', 'aiDisclosure', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'projectId', 'versionHash', 'title', 'privacyStatus', 'aiDisclosure', 'scheduledAt', 'status', 'approvedByEmail', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && isValidId(data.projectId)
+        && data.versionHash is string && data.versionHash.size() >= 8 && data.versionHash.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.privacyStatus in ['private', 'unlisted', 'public', 'scheduled']
+        && data.aiDisclosure is bool
+        && (!('scheduledAt' in data) || (data.scheduledAt is string && data.scheduledAt.size() <= 64))
+        && data.status in ['pending', 'approved', 'rejected', 'invalidated', 'published']
+        && (!('approvedByEmail' in data) || (data.approvedByEmail is string && data.approvedByEmail.size() <= 254))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /publication_approvals/{approvalId} {
+      allow get: if isValidId(approvalId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(approvalId) && isOwnerUser()
+        && isValidPublicationApproval(incoming())
+        && incoming().status == 'pending'
+        && projectOwnedByCaller(incoming().projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(approvalId) && isOwnerDoc()
+        && existing().status != 'published'
+        && isValidPublicationApproval(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().channelId == existing().channelId
+        && incoming().projectId == existing().projectId
+        && incoming().versionHash == existing().versionHash
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'approvedByEmail', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 14. Published Videos
+    function isValidPublishedVideo(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'youtubeVideoId', 'title', 'format', 'privacyStatus', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'youtubeVideoId', 'title', 'format', 'privacyStatus', 'publishedAt', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && data.youtubeVideoId is string && data.youtubeVideoId.size() >= 1 && data.youtubeVideoId.size() <= 40
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.format in ['short', 'long_form']
+        && data.privacyStatus in ['private', 'unlisted', 'public']
+        && (!('publishedAt' in data) || data.publishedAt is timestamp)
+        && data.createdAt is timestamp;
+    }
+
+    match /published_videos/{videoId} {
+      allow get: if isValidId(videoId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(videoId) && isOwnerUser()
+        && isValidPublishedVideo(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // 15. Video Analytics
+    function isValidVideoAnalytics(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'youtubeVideoId', 'dateRangeStart', 'dateRangeEnd', 'dataSource', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'youtubeVideoId', 'dateRangeStart', 'dateRangeEnd', 'dataSource', 'summary', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && data.youtubeVideoId is string && data.youtubeVideoId.size() >= 1 && data.youtubeVideoId.size() <= 40
+        && data.dateRangeStart is string && data.dateRangeStart.size() >= 1 && data.dateRangeStart.size() <= 32
+        && data.dateRangeEnd is string && data.dateRangeEnd.size() >= 1 && data.dateRangeEnd.size() <= 32
+        && data.dataSource is string && data.dataSource.size() >= 1 && data.dataSource.size() <= 80
+        && (!('summary' in data) || (data.summary is string && data.summary.size() <= 4000))
+        && data.createdAt is timestamp;
+    }
+
+    match /video_analytics/{analyticId} {
+      allow get: if isValidId(analyticId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(analyticId) && isOwnerUser()
+        && isValidVideoAnalytics(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(analyticId) && isOwnerDoc();
+    }
+
+    // 16. Audience Insights
+    function isValidAudienceInsight(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'observation', 'evidenceType', 'confidence', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'observation', 'evidenceType', 'confidence', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && data.observation is string && data.observation.size() >= 1 && data.observation.size() <= 1200
+        && data.evidenceType in ['measured_fact', 'hypothesis']
+        && data.confidence in ['high', 'moderate', 'low']
+        && data.createdAt is timestamp;
+    }
+
+    match /audience_insights/{insightId} {
+      allow get: if isValidId(insightId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(insightId) && isOwnerUser()
+        && isValidAudienceInsight(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(insightId) && isOwnerDoc();
+    }
+
+    // 17. Competitor Research
+    function isValidCompetitorResearch(data) {
+      return data.keys().hasAll(['ownerUid', 'competitorName', 'topic', 'format', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'competitorName', 'topic', 'format', 'notes', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && data.competitorName is string && data.competitorName.size() >= 1 && data.competitorName.size() <= 120
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && data.format in ['short', 'long_form']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && data.createdAt is timestamp;
+    }
+
+    match /competitor_research/{researchId} {
+      allow get: if isValidId(researchId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(researchId) && isOwnerUser()
+        && isValidCompetitorResearch(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(researchId) && isOwnerDoc();
+    }
+
+    // 18. Experiments
+    function isValidExperimentRecord(data) {
+      return data.keys().hasAll(['ownerUid', 'hypothesis', 'metricTarget', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'hypothesis', 'metricTarget', 'status', 'outcome', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && data.hypothesis is string && data.hypothesis.size() >= 1 && data.hypothesis.size() <= 600
+        && data.metricTarget is string && data.metricTarget.size() >= 1 && data.metricTarget.size() <= 120
+        && data.status in ['proposed', 'active', 'completed', 'inconclusive']
+        && (!('outcome' in data) || (data.outcome is string && data.outcome.size() <= 1200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /experiments/{experimentId} {
+      allow get: if isValidId(experimentId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(experimentId) && isOwnerUser()
+        && isValidExperimentRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(experimentId) && isOwnerDoc()
+        && existing().status != 'completed'
+        && isValidExperimentRecord(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'outcome', 'updatedAt']);
+      allow delete: if isValidId(experimentId) && isOwnerDoc();
+    }
+
+    // 19. Weekly Reports
+    function isValidWeeklyReport(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'weekStart', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'weekStart', 'summary', 'recommendations', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && data.weekStart is string && data.weekStart.size() >= 1 && data.weekStart.size() <= 32
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 4000
+        && (!('recommendations' in data) || (data.recommendations is string && data.recommendations.size() <= 4000))
+        && data.createdAt is timestamp;
+    }
+
+    match /weekly_reports/{reportId} {
+      allow get: if isValidId(reportId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(reportId) && isOwnerUser()
+        && isValidWeeklyReport(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(reportId) && isOwnerDoc();
+    }
+
+    // 20. Learning History
+    function isValidLearningEntry(data) {
+      return data.keys().hasAll(['ownerUid', 'whatWorked', 'whatFailed', 'confidence', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'videoId', 'whatWorked', 'whatFailed', 'likelyCause', 'confidence', 'nextAction', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && (!('videoId' in data) || (data.videoId is string && data.videoId.size() <= 64))
+        && data.whatWorked is string && data.whatWorked.size() >= 1 && data.whatWorked.size() <= 1000
+        && data.whatFailed is string && data.whatFailed.size() >= 1 && data.whatFailed.size() <= 1000
+        && (!('likelyCause' in data) || (data.likelyCause is string && data.likelyCause.size() <= 1000))
+        && data.confidence in ['high', 'moderate', 'low']
+        && (!('nextAction' in data) || (data.nextAction is string && data.nextAction.size() <= 600))
+        && data.createdAt is timestamp;
+    }
+
+    match /learning_history/{entryId} {
+      allow get: if isValidId(entryId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(entryId) && isOwnerUser()
+        && isValidLearningEntry(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(entryId) && isOwnerDoc();
+    }
+
+    // 21. Agent Logs
+    function isValidAgentLog(data) {
+      return data.keys().hasAll(['ownerUid', 'agentId', 'jobType', 'status', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'agentId', 'jobType', 'status', 'summary', 'costUsd', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && data.agentId is string && data.agentId.size() >= 1 && data.agentId.size() <= 64
+        && data.jobType is string && data.jobType.size() >= 1 && data.jobType.size() <= 80
+        && data.status in ['queued', 'running', 'awaiting_approval', 'completed', 'failed']
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1500
+        && (!('costUsd' in data) || (data.costUsd is number && data.costUsd >= 0))
+        && data.createdAt is timestamp;
+    }
+
+    match /agent_logs/{logId} {
+      allow get: if isValidId(logId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(logId) && isOwnerUser()
+        && isValidAgentLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(logId) && isOwnerDoc();
+    }
+
+    // 22. Security Audit Logs (Append-only)
+    function isValidSecurityAuditLog(data) {
+      return data.keys().hasAll(['ownerUid', 'actorEmail', 'action', 'outcome', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'actorEmail', 'action', 'channelId', 'outcome', 'reason', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && data.actorEmail is string && data.actorEmail.size() >= 1 && data.actorEmail.size() <= 254
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 120
+        && (!('channelId' in data) || (data.channelId is string && data.channelId.size() <= 64))
+        && data.outcome in ['allowed', 'blocked']
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 500))
+        && data.createdAt is timestamp;
+    }
+
+    match /security_audit_logs/{auditId} {
+      allow get: if isValidId(auditId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(auditId) && isOwnerUser()
+        && isValidSecurityAuditLog(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // 23. Skill Registry States
+    function isValidSkillManifestState(data) {
+      return data.keys().hasAll(['ownerUid', 'skillId', 'version', 'installStatus', 'reviewStatus', 'testStatus', 'enabled', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'skillId', 'version', 'installStatus', 'reviewStatus', 'testStatus', 'enabled', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && data.skillId is string && data.skillId.size() >= 1 && data.skillId.size() <= 80 && data.skillId.matches('^[a-z0-9\\-]+$')
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 32
+        && data.installStatus in ['installed', 'available', 'pending_review', 'disabled']
+        && data.reviewStatus in ['approved', 'pending_review', 'rejected']
+        && data.testStatus in ['passed', 'not_run', 'failed']
+        && data.enabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /skill_registry/{skillId} {
+      allow get: if isValidId(skillId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(skillId) && isOwnerUser()
+        && isValidSkillManifestState(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(skillId) && isOwnerDoc()
+        && isValidSkillManifestState(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().skillId == existing().skillId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['installStatus', 'reviewStatus', 'testStatus', 'enabled', 'version', 'updatedAt']);
+      allow delete: if isValidId(skillId) && isOwnerDoc();
+    }
+
+    // 24. Skill Executions
+    function isValidSkillExecutionRecord(data) {
+      return data.keys().hasAll(['ownerUid', 'channelId', 'pipelineName', 'status', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'channelId', 'pipelineName', 'status', 'summary', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && isLockedChannel(data.channelId)
+        && data.pipelineName is string && data.pipelineName.size() >= 1 && data.pipelineName.size() <= 120
+        && data.status in ['queued', 'running', 'awaiting_approval', 'completed', 'failed']
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    match /skill_executions/{execId} {
+      allow get: if isValidId(execId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(execId) && isOwnerUser()
+        && isValidSkillExecutionRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(execId) && isOwnerDoc();
+    }
+
+    // 25. GitHub Backup Records
+    function isValidGitHubBackupRecord(data) {
+      return data.keys().hasAll(['ownerUid', 'repoFullName', 'branch', 'status', 'createdAt'])
+        && data.keys().hasOnly(['ownerUid', 'repoFullName', 'branch', 'commitSha', 'status', 'notes', 'createdAt'])
+        && data.ownerUid == request.auth.uid
+        && data.repoFullName is string && data.repoFullName.size() >= 1 && data.repoFullName.size() <= 160
+        && data.branch is string && data.branch.size() >= 1 && data.branch.size() <= 80
+        && (!('commitSha' in data) || (data.commitSha is string && data.commitSha.size() <= 64))
+        && data.status in ['verified', 'failed', 'local_snapshot']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 600))
+        && data.createdAt is timestamp;
+    }
+
+    match /github_backups/{backupId} {
+      allow get: if isValidId(backupId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(backupId) && isOwnerUser()
+        && isValidGitHubBackupRecord(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(backupId) && isOwnerDoc();
+    }
+
+    // 26. Upgrade Proposals (Owner Approval Gate)
+    function isValidUpgradeProposal(data) {
+      return data.keys().hasAll(['ownerUid', 'title', 'category', 'targetBranch', 'approvalStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'title', 'category', 'targetBranch', 'rationale', 'approvalStatus', 'createdAt', 'updatedAt'])
+        && data.ownerUid == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category in ['missing_skill', 'dependency_update', 'code_improvement', 'skill_import']
+        && data.targetBranch is string && data.targetBranch.size() >= 1 && data.targetBranch.size() <= 80
+        && (!('rationale' in data) || (data.rationale is string && data.rationale.size() <= 1500))
+        && data.approvalStatus in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /upgrade_proposals/{proposalId} {
+      allow get: if isValidId(proposalId) && isOwnerOrMissingForGet();
+      allow list: if isOwnerUser() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(proposalId) && isOwnerUser()
+        && isValidUpgradeProposal(incoming())
+        && incoming().approvalStatus == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(proposalId) && isOwnerDoc()
+        && existing().approvalStatus == 'pending'
+        && isValidUpgradeProposal(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().title == existing().title
+        && incoming().category == existing().category
+        && incoming().targetBranch == existing().targetBranch
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['approvalStatus', 'updatedAt']);
+      allow delete: if isValidId(proposalId) && isOwnerDoc();
+    }
+  }
+}
